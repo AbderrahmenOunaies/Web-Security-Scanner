@@ -33,20 +33,25 @@ describe('WebsitesController', () => {
     expect(mockService.create).toHaveBeenCalledWith('user-1', dto);
   });
 
-  it('should delegate findAll with authenticated owner', () => {
-    controller.findAll(req);
-    expect(mockService.list).toHaveBeenCalledWith('user-1');
+  it('should delegate list with authenticated owner and query', () => {
+    const query = { page: 1, limit: 20 };
+    controller.list(req, query);
+    expect(mockService.list).toHaveBeenCalledWith('user-1', query);
   });
 
-  it('should delegate findOne with authenticated owner', () => {
-    controller.findOne(req, 'website-1');
+  it('should delegate get with authenticated owner', () => {
+    controller.get(req, 'website-1');
     expect(mockService.get).toHaveBeenCalledWith('user-1', 'website-1');
   });
 
   it('should delegate update with authenticated owner', () => {
     const dto = { name: 'Updated' };
     controller.update(req, 'website-1', dto);
-    expect(mockService.update).toHaveBeenCalledWith('user-1', 'website-1', dto);
+    expect(mockService.update).toHaveBeenCalledWith(
+      'user-1',
+      'website-1',
+      dto,
+    );
   });
 
   it('should delegate remove with authenticated owner', () => {

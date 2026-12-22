@@ -1,4 +1,5 @@
-﻿import {
+
+import {
   Body,
   Controller,
   Delete,
@@ -6,6 +7,7 @@
   Param,
   Patch,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -14,6 +16,7 @@ import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { WebsitesService } from './websites.service.js';
 import { CreateWebsiteDto } from './dto/create-website.dto.js';
 import { UpdateWebsiteDto } from './dto/update-website.dto.js';
+import { ListWebsitesDto } from './dto/list-websites.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 
 @ApiTags('websites')
@@ -32,12 +35,15 @@ export class WebsitesController {
   }
 
   @Get()
-  findAll(@Req() req: { user: { id: string } }) {
-    return this.websitesService.list(req.user.id);
+  list(
+    @Req() req: { user: { id: string } },
+    @Query() query: ListWebsitesDto,
+  ) {
+    return this.websitesService.list(req.user.id, query);
   }
 
   @Get(':id')
-  findOne(
+  get(
     @Req() req: { user: { id: string } },
     @Param('id') id: string,
   ) {
@@ -61,3 +67,4 @@ export class WebsitesController {
     return this.websitesService.remove(req.user.id, id);
   }
 }
+

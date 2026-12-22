@@ -1,10 +1,12 @@
+
 import {
   IsNotEmpty,
   IsString,
-  IsUrl,
   MaxLength,
   MinLength,
 } from 'class-validator';
+
+import { IsSafeWebsiteUrl } from '../validators/is-safe-website-url.validator.js';
 
 export class CreateWebsiteDto {
   @IsString()
@@ -15,10 +17,7 @@ export class CreateWebsiteDto {
 
   @IsString()
   @IsNotEmpty()
-  @IsUrl({
-    protocols: ['http', 'https'],
-    require_protocol: true,
-  })
   @MaxLength(2048)
+  @IsSafeWebsiteUrl()
   url!: string;
 }

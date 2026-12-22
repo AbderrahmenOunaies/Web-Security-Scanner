@@ -135,7 +135,10 @@ exports.Prisma.WebsiteScalarFieldEnum = {
   userId: 'userId',
   name: 'name',
   url: 'url',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  verificationToken: 'verificationToken',
+  verificationStatus: 'verificationStatus',
+  verifiedAt: 'verifiedAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -150,11 +153,17 @@ exports.Prisma.UserOrderByRelevanceFieldEnum = {
   password: 'password'
 };
 
+exports.Prisma.NullsOrder = {
+  first: 'first',
+  last: 'last'
+};
+
 exports.Prisma.WebsiteOrderByRelevanceFieldEnum = {
   id: 'id',
   userId: 'userId',
   name: 'name',
-  url: 'url'
+  url: 'url',
+  verificationToken: 'verificationToken'
 };
 exports.UserRole = exports.$Enums.UserRole = {
   USER: 'USER',
@@ -164,6 +173,12 @@ exports.UserRole = exports.$Enums.UserRole = {
 exports.UserStatus = exports.$Enums.UserStatus = {
   ACTIVE: 'ACTIVE',
   INACTIVE: 'INACTIVE'
+};
+
+exports.VerificationStatus = exports.$Enums.VerificationStatus = {
+  PENDING: 'PENDING',
+  VERIFIED: 'VERIFIED',
+  FAILED: 'FAILED'
 };
 
 exports.Prisma.ModelName = {

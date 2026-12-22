@@ -17,6 +17,12 @@ enum UserStatus {
   INACTIVE
 }
 
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  FAILED
+}
+
 model User {
   id        String     @id @default(cuid())
   name      String
@@ -29,12 +35,15 @@ model User {
 }
 
 model Website {
-  id        String   @id @default(cuid())
-  userId    String
-  name      String
-  url       String
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                 String             @id @default(cuid())
+  userId             String
+  name               String
+  url                String
+  createdAt          DateTime           @default(now())
+  verificationToken  String?            @unique
+  verificationStatus VerificationStatus @default(PENDING)
+  verifiedAt         DateTime?
+  user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }

@@ -43,6 +43,15 @@ export const UserStatus: {
 
 export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus]
 
+
+export const VerificationStatus: {
+  PENDING: 'PENDING',
+  VERIFIED: 'VERIFIED',
+  FAILED: 'FAILED'
+};
+
+export type VerificationStatus = (typeof VerificationStatus)[keyof typeof VerificationStatus]
+
 }
 
 export type UserRole = $Enums.UserRole
@@ -52,6 +61,10 @@ export const UserRole: typeof $Enums.UserRole
 export type UserStatus = $Enums.UserStatus
 
 export const UserStatus: typeof $Enums.UserStatus
+
+export type VerificationStatus = $Enums.VerificationStatus
+
+export const VerificationStatus: typeof $Enums.VerificationStatus
 
 /**
  * ##  Prisma Client ʲˢ
@@ -2026,6 +2039,9 @@ export namespace Prisma {
     name: string | null
     url: string | null
     createdAt: Date | null
+    verificationToken: string | null
+    verificationStatus: $Enums.VerificationStatus | null
+    verifiedAt: Date | null
   }
 
   export type WebsiteMaxAggregateOutputType = {
@@ -2034,6 +2050,9 @@ export namespace Prisma {
     name: string | null
     url: string | null
     createdAt: Date | null
+    verificationToken: string | null
+    verificationStatus: $Enums.VerificationStatus | null
+    verifiedAt: Date | null
   }
 
   export type WebsiteCountAggregateOutputType = {
@@ -2042,6 +2061,9 @@ export namespace Prisma {
     name: number
     url: number
     createdAt: number
+    verificationToken: number
+    verificationStatus: number
+    verifiedAt: number
     _all: number
   }
 
@@ -2052,6 +2074,9 @@ export namespace Prisma {
     name?: true
     url?: true
     createdAt?: true
+    verificationToken?: true
+    verificationStatus?: true
+    verifiedAt?: true
   }
 
   export type WebsiteMaxAggregateInputType = {
@@ -2060,6 +2085,9 @@ export namespace Prisma {
     name?: true
     url?: true
     createdAt?: true
+    verificationToken?: true
+    verificationStatus?: true
+    verifiedAt?: true
   }
 
   export type WebsiteCountAggregateInputType = {
@@ -2068,6 +2096,9 @@ export namespace Prisma {
     name?: true
     url?: true
     createdAt?: true
+    verificationToken?: true
+    verificationStatus?: true
+    verifiedAt?: true
     _all?: true
   }
 
@@ -2149,6 +2180,9 @@ export namespace Prisma {
     name: string
     url: string
     createdAt: Date
+    verificationToken: string | null
+    verificationStatus: $Enums.VerificationStatus
+    verifiedAt: Date | null
     _count: WebsiteCountAggregateOutputType | null
     _min: WebsiteMinAggregateOutputType | null
     _max: WebsiteMaxAggregateOutputType | null
@@ -2174,6 +2208,9 @@ export namespace Prisma {
     name?: boolean
     url?: boolean
     createdAt?: boolean
+    verificationToken?: boolean
+    verificationStatus?: boolean
+    verifiedAt?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["website"]>
 
@@ -2185,9 +2222,12 @@ export namespace Prisma {
     name?: boolean
     url?: boolean
     createdAt?: boolean
+    verificationToken?: boolean
+    verificationStatus?: boolean
+    verifiedAt?: boolean
   }
 
-  export type WebsiteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "url" | "createdAt", ExtArgs["result"]["website"]>
+  export type WebsiteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "url" | "createdAt" | "verificationToken" | "verificationStatus" | "verifiedAt", ExtArgs["result"]["website"]>
   export type WebsiteInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
   }
@@ -2203,6 +2243,9 @@ export namespace Prisma {
       name: string
       url: string
       createdAt: Date
+      verificationToken: string | null
+      verificationStatus: $Enums.VerificationStatus
+      verifiedAt: Date | null
     }, ExtArgs["result"]["website"]>
     composites: {}
   }
@@ -2578,6 +2621,9 @@ export namespace Prisma {
     readonly name: FieldRef<"Website", 'String'>
     readonly url: FieldRef<"Website", 'String'>
     readonly createdAt: FieldRef<"Website", 'DateTime'>
+    readonly verificationToken: FieldRef<"Website", 'String'>
+    readonly verificationStatus: FieldRef<"Website", 'VerificationStatus'>
+    readonly verifiedAt: FieldRef<"Website", 'DateTime'>
   }
     
 
@@ -2976,7 +3022,10 @@ export namespace Prisma {
     userId: 'userId',
     name: 'name',
     url: 'url',
-    createdAt: 'createdAt'
+    createdAt: 'createdAt',
+    verificationToken: 'verificationToken',
+    verificationStatus: 'verificationStatus',
+    verifiedAt: 'verifiedAt'
   };
 
   export type WebsiteScalarFieldEnum = (typeof WebsiteScalarFieldEnum)[keyof typeof WebsiteScalarFieldEnum]
@@ -3000,11 +3049,20 @@ export namespace Prisma {
   export type UserOrderByRelevanceFieldEnum = (typeof UserOrderByRelevanceFieldEnum)[keyof typeof UserOrderByRelevanceFieldEnum]
 
 
+  export const NullsOrder: {
+    first: 'first',
+    last: 'last'
+  };
+
+  export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
   export const WebsiteOrderByRelevanceFieldEnum: {
     id: 'id',
     userId: 'userId',
     name: 'name',
-    url: 'url'
+    url: 'url',
+    verificationToken: 'verificationToken'
   };
 
   export type WebsiteOrderByRelevanceFieldEnum = (typeof WebsiteOrderByRelevanceFieldEnum)[keyof typeof WebsiteOrderByRelevanceFieldEnum]
@@ -3040,6 +3098,13 @@ export namespace Prisma {
    * Reference to a field of type 'DateTime'
    */
   export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
+    
+
+
+  /**
+   * Reference to a field of type 'VerificationStatus'
+   */
+  export type EnumVerificationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VerificationStatus'>
     
 
 
@@ -3128,6 +3193,9 @@ export namespace Prisma {
     name?: StringFilter<"Website"> | string
     url?: StringFilter<"Website"> | string
     createdAt?: DateTimeFilter<"Website"> | Date | string
+    verificationToken?: StringNullableFilter<"Website"> | string | null
+    verificationStatus?: EnumVerificationStatusFilter<"Website"> | $Enums.VerificationStatus
+    verifiedAt?: DateTimeNullableFilter<"Website"> | Date | string | null
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
   }
 
@@ -3137,12 +3205,16 @@ export namespace Prisma {
     name?: SortOrder
     url?: SortOrder
     createdAt?: SortOrder
+    verificationToken?: SortOrderInput | SortOrder
+    verificationStatus?: SortOrder
+    verifiedAt?: SortOrderInput | SortOrder
     user?: UserOrderByWithRelationInput
     _relevance?: WebsiteOrderByRelevanceInput
   }
 
   export type WebsiteWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    verificationToken?: string
     AND?: WebsiteWhereInput | WebsiteWhereInput[]
     OR?: WebsiteWhereInput[]
     NOT?: WebsiteWhereInput | WebsiteWhereInput[]
@@ -3150,8 +3222,10 @@ export namespace Prisma {
     name?: StringFilter<"Website"> | string
     url?: StringFilter<"Website"> | string
     createdAt?: DateTimeFilter<"Website"> | Date | string
+    verificationStatus?: EnumVerificationStatusFilter<"Website"> | $Enums.VerificationStatus
+    verifiedAt?: DateTimeNullableFilter<"Website"> | Date | string | null
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
-  }, "id">
+  }, "id" | "verificationToken">
 
   export type WebsiteOrderByWithAggregationInput = {
     id?: SortOrder
@@ -3159,6 +3233,9 @@ export namespace Prisma {
     name?: SortOrder
     url?: SortOrder
     createdAt?: SortOrder
+    verificationToken?: SortOrderInput | SortOrder
+    verificationStatus?: SortOrder
+    verifiedAt?: SortOrderInput | SortOrder
     _count?: WebsiteCountOrderByAggregateInput
     _max?: WebsiteMaxOrderByAggregateInput
     _min?: WebsiteMinOrderByAggregateInput
@@ -3173,6 +3250,9 @@ export namespace Prisma {
     name?: StringWithAggregatesFilter<"Website"> | string
     url?: StringWithAggregatesFilter<"Website"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Website"> | Date | string
+    verificationToken?: StringNullableWithAggregatesFilter<"Website"> | string | null
+    verificationStatus?: EnumVerificationStatusWithAggregatesFilter<"Website"> | $Enums.VerificationStatus
+    verifiedAt?: DateTimeNullableWithAggregatesFilter<"Website"> | Date | string | null
   }
 
   export type UserCreateInput = {
@@ -3254,6 +3334,9 @@ export namespace Prisma {
     name: string
     url: string
     createdAt?: Date | string
+    verificationToken?: string | null
+    verificationStatus?: $Enums.VerificationStatus
+    verifiedAt?: Date | string | null
     user: UserCreateNestedOneWithoutWebsitesInput
   }
 
@@ -3263,6 +3346,9 @@ export namespace Prisma {
     name: string
     url: string
     createdAt?: Date | string
+    verificationToken?: string | null
+    verificationStatus?: $Enums.VerificationStatus
+    verifiedAt?: Date | string | null
   }
 
   export type WebsiteUpdateInput = {
@@ -3270,6 +3356,9 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     url?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    verificationToken?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationStatus?: EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     user?: UserUpdateOneRequiredWithoutWebsitesNestedInput
   }
 
@@ -3279,6 +3368,9 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     url?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    verificationToken?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationStatus?: EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type WebsiteCreateManyInput = {
@@ -3287,6 +3379,9 @@ export namespace Prisma {
     name: string
     url: string
     createdAt?: Date | string
+    verificationToken?: string | null
+    verificationStatus?: $Enums.VerificationStatus
+    verifiedAt?: Date | string | null
   }
 
   export type WebsiteUpdateManyMutationInput = {
@@ -3294,6 +3389,9 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     url?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    verificationToken?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationStatus?: EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type WebsiteUncheckedUpdateManyInput = {
@@ -3302,6 +3400,9 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     url?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    verificationToken?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationStatus?: EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type StringFilter<$PrismaModel = never> = {
@@ -3442,9 +3543,47 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type StringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | null
+    notIn?: string[] | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    search?: string
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
+  export type EnumVerificationStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.VerificationStatus | EnumVerificationStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.VerificationStatus[]
+    notIn?: $Enums.VerificationStatus[]
+    not?: NestedEnumVerificationStatusFilter<$PrismaModel> | $Enums.VerificationStatus
+  }
+
+  export type DateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | null
+    notIn?: Date[] | string[] | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
   export type UserScalarRelationFilter = {
     is?: UserWhereInput
     isNot?: UserWhereInput
+  }
+
+  export type SortOrderInput = {
+    sort: SortOrder
+    nulls?: NullsOrder
   }
 
   export type WebsiteOrderByRelevanceInput = {
@@ -3459,6 +3598,9 @@ export namespace Prisma {
     name?: SortOrder
     url?: SortOrder
     createdAt?: SortOrder
+    verificationToken?: SortOrder
+    verificationStatus?: SortOrder
+    verifiedAt?: SortOrder
   }
 
   export type WebsiteMaxOrderByAggregateInput = {
@@ -3467,6 +3609,9 @@ export namespace Prisma {
     name?: SortOrder
     url?: SortOrder
     createdAt?: SortOrder
+    verificationToken?: SortOrder
+    verificationStatus?: SortOrder
+    verifiedAt?: SortOrder
   }
 
   export type WebsiteMinOrderByAggregateInput = {
@@ -3475,6 +3620,51 @@ export namespace Prisma {
     name?: SortOrder
     url?: SortOrder
     createdAt?: SortOrder
+    verificationToken?: SortOrder
+    verificationStatus?: SortOrder
+    verifiedAt?: SortOrder
+  }
+
+  export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | null
+    notIn?: string[] | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    search?: string
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
+  export type EnumVerificationStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.VerificationStatus | EnumVerificationStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.VerificationStatus[]
+    notIn?: $Enums.VerificationStatus[]
+    not?: NestedEnumVerificationStatusWithAggregatesFilter<$PrismaModel> | $Enums.VerificationStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumVerificationStatusFilter<$PrismaModel>
+    _max?: NestedEnumVerificationStatusFilter<$PrismaModel>
+  }
+
+  export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | null
+    notIn?: Date[] | string[] | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
   export type WebsiteCreateNestedManyWithoutUserInput = {
@@ -3539,6 +3729,18 @@ export namespace Prisma {
     create?: XOR<UserCreateWithoutWebsitesInput, UserUncheckedCreateWithoutWebsitesInput>
     connectOrCreate?: UserCreateOrConnectWithoutWebsitesInput
     connect?: UserWhereUniqueInput
+  }
+
+  export type NullableStringFieldUpdateOperationsInput = {
+    set?: string | null
+  }
+
+  export type EnumVerificationStatusFieldUpdateOperationsInput = {
+    set?: $Enums.VerificationStatus
+  }
+
+  export type NullableDateTimeFieldUpdateOperationsInput = {
+    set?: Date | string | null
   }
 
   export type UserUpdateOneRequiredWithoutWebsitesNestedInput = {
@@ -3652,11 +3854,100 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
+  export type NestedStringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | null
+    notIn?: string[] | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    search?: string
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
+  export type NestedEnumVerificationStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.VerificationStatus | EnumVerificationStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.VerificationStatus[]
+    notIn?: $Enums.VerificationStatus[]
+    not?: NestedEnumVerificationStatusFilter<$PrismaModel> | $Enums.VerificationStatus
+  }
+
+  export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | null
+    notIn?: Date[] | string[] | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+  }
+
+  export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | null
+    notIn?: string[] | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    search?: string
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
+  export type NestedIntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | null
+    notIn?: number[] | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type NestedEnumVerificationStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.VerificationStatus | EnumVerificationStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.VerificationStatus[]
+    notIn?: $Enums.VerificationStatus[]
+    not?: NestedEnumVerificationStatusWithAggregatesFilter<$PrismaModel> | $Enums.VerificationStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumVerificationStatusFilter<$PrismaModel>
+    _max?: NestedEnumVerificationStatusFilter<$PrismaModel>
+  }
+
+  export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
+    in?: Date[] | string[] | null
+    notIn?: Date[] | string[] | null
+    lt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    lte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
+    not?: NestedDateTimeNullableWithAggregatesFilter<$PrismaModel> | Date | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedDateTimeNullableFilter<$PrismaModel>
+    _max?: NestedDateTimeNullableFilter<$PrismaModel>
+  }
+
   export type WebsiteCreateWithoutUserInput = {
     id?: string
     name: string
     url: string
     createdAt?: Date | string
+    verificationToken?: string | null
+    verificationStatus?: $Enums.VerificationStatus
+    verifiedAt?: Date | string | null
   }
 
   export type WebsiteUncheckedCreateWithoutUserInput = {
@@ -3664,6 +3955,9 @@ export namespace Prisma {
     name: string
     url: string
     createdAt?: Date | string
+    verificationToken?: string | null
+    verificationStatus?: $Enums.VerificationStatus
+    verifiedAt?: Date | string | null
   }
 
   export type WebsiteCreateOrConnectWithoutUserInput = {
@@ -3701,6 +3995,9 @@ export namespace Prisma {
     name?: StringFilter<"Website"> | string
     url?: StringFilter<"Website"> | string
     createdAt?: DateTimeFilter<"Website"> | Date | string
+    verificationToken?: StringNullableFilter<"Website"> | string | null
+    verificationStatus?: EnumVerificationStatusFilter<"Website"> | $Enums.VerificationStatus
+    verifiedAt?: DateTimeNullableFilter<"Website"> | Date | string | null
   }
 
   export type UserCreateWithoutWebsitesInput = {
@@ -3764,6 +4061,9 @@ export namespace Prisma {
     name: string
     url: string
     createdAt?: Date | string
+    verificationToken?: string | null
+    verificationStatus?: $Enums.VerificationStatus
+    verifiedAt?: Date | string | null
   }
 
   export type WebsiteUpdateWithoutUserInput = {
@@ -3771,6 +4071,9 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     url?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    verificationToken?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationStatus?: EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type WebsiteUncheckedUpdateWithoutUserInput = {
@@ -3778,6 +4081,9 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     url?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    verificationToken?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationStatus?: EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type WebsiteUncheckedUpdateManyWithoutUserInput = {
@@ -3785,6 +4091,9 @@ export namespace Prisma {
     name?: StringFieldUpdateOperationsInput | string
     url?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    verificationToken?: NullableStringFieldUpdateOperationsInput | string | null
+    verificationStatus?: EnumVerificationStatusFieldUpdateOperationsInput | $Enums.VerificationStatus
+    verifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
 
