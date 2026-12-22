@@ -1,1 +1,1 @@
-import { IsString, IsUrl, MinLength } from 'class-validator'; export class CreateWebsiteDto { @IsString() @MinLength(2) name!:string; @IsUrl({ require_protocol:true }) url!:string; }
+import { IsString, MinLength } from 'class-validator'; import { IsSafeWebsiteUrl } from '../validators/is-safe-website-url.validator.js'; export class CreateWebsiteDto { @IsString() @MinLength(2) name!:string; @IsSafeWebsiteUrl() url!:string; }
