@@ -62,11 +62,21 @@ export class WebsitesService {
     id: string,
     dto: UpdateWebsiteDto,
   ) {
-    await this.get(userId, id);
+    const website = await this.get(userId, id);
+
+    const urlChanged =
+      dto.url !== undefined && dto.url !== website.url;
 
     const data = {
       ...(dto.name !== undefined ? { name: dto.name } : {}),
       ...(dto.url !== undefined ? { url: dto.url } : {}),
+      ...(urlChanged
+        ? {
+            verificationStatus: 'PENDING' as const,
+            verificationToken: null,
+            verifiedAt: null,
+          }
+        : {}),
     };
 
     return this.prisma.website.update({

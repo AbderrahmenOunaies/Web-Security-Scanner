@@ -98,6 +98,70 @@ describe('WebsitesService', () => {
     });
   });
 
+  it('should reset verification when the URL changes', async () => {
+    const verifiedAt = new Date('2026-01-01T00:00:00.000Z');
+    prisma.website.findFirst.mockResolvedValue({
+      id: 'website-1',
+      userId: 'user-1',
+      url: 'https://example.com',
+      verificationStatus: 'VERIFIED',
+      verificationToken: 'old-token',
+      verifiedAt,
+    });
+
+    await service.update('user-1', 'website-1', {
+      url: 'https://new-example.com',
+    });
+
+    expect(prisma.website.update).toHaveBeenCalledWith({
+      where: { id: 'website-1' },
+      data: {
+        url: 'https://new-example.com',
+        verificationStatus: 'PENDING',
+        verificationToken: null,
+        verifiedAt: null,
+      },
+    });
+  });
+
+  it('should preserve verification when only the name changes', async () => {
+    prisma.website.findFirst.mockResolvedValue({
+      id: 'website-1',
+      userId: 'user-1',
+      url: 'https://example.com',
+      verificationStatus: 'VERIFIED',
+      verificationToken: 'old-token',
+      verifiedAt: new Date('2026-01-01T00:00:00.000Z'),
+    });
+
+    await service.update('user-1', 'website-1', { name: 'Updated name' });
+
+    expect(prisma.website.update).toHaveBeenCalledWith({
+      where: { id: 'website-1' },
+      data: { name: 'Updated name' },
+    });
+  });
+
+  it('should preserve verification when the URL is unchanged', async () => {
+    prisma.website.findFirst.mockResolvedValue({
+      id: 'website-1',
+      userId: 'user-1',
+      url: 'https://example.com',
+      verificationStatus: 'VERIFIED',
+      verificationToken: 'old-token',
+      verifiedAt: new Date('2026-01-01T00:00:00.000Z'),
+    });
+
+    await service.update('user-1', 'website-1', {
+      url: 'https://example.com',
+    });
+
+    expect(prisma.website.update).toHaveBeenCalledWith({
+      where: { id: 'website-1' },
+      data: { url: 'https://example.com' },
+    });
+  });
+
   it('should delete an owned website', async () => {
     prisma.website.findFirst.mockResolvedValue({
       id: 'website-1',
