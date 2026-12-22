@@ -1,1 +1,4 @@
-import { IsOptional, IsString, MinLength } from 'class-validator'; import { IsSafeWebsiteUrl } from '../validators/is-safe-website-url.validator.js'; export class UpdateWebsiteDto { @IsOptional() @IsString() @MinLength(2) name?:string; @IsOptional() @IsSafeWebsiteUrl() url?:string; }
+import { PartialType } from '@nestjs/mapped-types';
+import { CreateWebsiteDto } from './create-website.dto.js';
+
+export class UpdateWebsiteDto extends PartialType(CreateWebsiteDto) {}

@@ -1,2 +1,115 @@
-import { NotFoundException } from '@nestjs/common'; import { WebsitesService } from './websites.service.js';
-describe('WebsitesService',()=>{const prisma={website:{create:vi.fn(),findMany:vi.fn(),findFirst:vi.fn(),update:vi.fn(),delete:vi.fn()}} as any;let s:WebsitesService;beforeEach(()=>{vi.clearAllMocks();s=new WebsitesService(prisma)});it('creates and lists only owned websites',async()=>{prisma.website.create.mockResolvedValue({id:'w'});prisma.website.findMany.mockResolvedValue([]);await s.create('u',{name:'Site',url:'https://x.com'} as any);await s.list('u');expect(prisma.website.create).toHaveBeenCalledWith({data:{name:'Site',url:'https://x.com',userId:'u'}});expect(prisma.website.findMany).toHaveBeenCalledWith(expect.objectContaining({where:{userId:'u'},orderBy:{createdAt:'desc'},skip:0,take:20}))});it('searches by name or URL while retaining ownership',async()=>{prisma.website.findMany.mockResolvedValue([]);await s.list('u',{search:'docs',page:2,limit:5});expect(prisma.website.findMany).toHaveBeenCalledWith(expect.objectContaining({where:{userId:'u',OR:[{name:{contains:'docs'}},{url:{contains:'docs'}}]},skip:5,take:5}))});it('rejects missing or foreign websites',async()=>{prisma.website.findFirst.mockResolvedValue(null);await expect(s.get('u','w')).rejects.toBeInstanceOf(NotFoundException);});it('updates and deletes owned websites',async()=>{prisma.website.findFirst.mockResolvedValue({id:'w',userId:'u'});prisma.website.update.mockResolvedValue({id:'w'});await s.update('u','w',{name:'New'} as any);await s.remove('u','w');expect(prisma.website.update).toHaveBeenCalledWith({where:{id:'w'},data:{name:'New'}});expect(prisma.website.delete).toHaveBeenCalledWith({where:{id:'w'}})});});
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { NotFoundException } from '@nestjs/common';
+import { WebsitesService } from './websites.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+
+describe('WebsitesService', () => {
+  const prisma = {
+    website: {
+      create: vi.fn(),
+      findMany: vi.fn(),
+      findFirst: vi.fn(),
+      update: vi.fn(),
+      delete: vi.fn(),
+    },
+  };
+
+  let service: WebsitesService;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    service = new WebsitesService(prisma as unknown as PrismaService);
+  });
+
+  it('should be defined', () => {
+    expect(service).toBeDefined();
+  });
+
+  it('should create a website for its owner', async () => {
+    const dto = { name: 'Site', url: 'https://example.com' };
+
+    await service.create('user-1', dto);
+
+    expect(prisma.website.create).toHaveBeenCalledWith({
+      data: { name: 'Site', url: 'https://example.com', userId: 'user-1' },
+    });
+  });
+
+  it('should list only websites belonging to the owner with pagination', async () => {
+    prisma.website.findMany.mockResolvedValue([]);
+
+    await service.list('user-1');
+
+    expect(prisma.website.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { userId: 'user-1' },
+        orderBy: { createdAt: 'desc' },
+        skip: 0,
+        take: 20,
+      }),
+    );
+  });
+
+  it('should search by name or URL while retaining ownership', async () => {
+    prisma.website.findMany.mockResolvedValue([]);
+
+    await service.list('user-1', {
+      search: 'docs',
+      page: 2,
+      limit: 5,
+    });
+
+    expect(prisma.website.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          userId: 'user-1',
+          OR: [
+            { name: { contains: 'docs' } },
+            { url: { contains: 'docs' } },
+          ],
+        },
+        skip: 5,
+        take: 5,
+      }),
+    );
+  });
+
+  it('should reject a missing or foreign website', async () => {
+    prisma.website.findFirst.mockResolvedValue(null);
+
+    await expect(
+      service.get('user-1', 'website-1'),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('should update an owned website', async () => {
+    prisma.website.findFirst.mockResolvedValue({
+      id: 'website-1',
+      userId: 'user-1',
+    });
+
+    prisma.website.update.mockResolvedValue({ id: 'website-1' });
+
+    await service.update('user-1', 'website-1', { name: 'Updated' });
+
+    expect(prisma.website.update).toHaveBeenCalledWith({
+      where: { id: 'website-1' },
+      data: { name: 'Updated' },
+    });
+  });
+
+  it('should delete an owned website', async () => {
+    prisma.website.findFirst.mockResolvedValue({
+      id: 'website-1',
+      userId: 'user-1',
+    });
+
+    prisma.website.delete.mockResolvedValue({ id: 'website-1' });
+
+    await service.remove('user-1', 'website-1');
+
+    expect(prisma.website.delete).toHaveBeenCalledWith({
+      where: { id: 'website-1' },
+    });
+  });
+});

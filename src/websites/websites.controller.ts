@@ -1,1 +1,70 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Query, Req, UseGuards } from '@nestjs/common'; import { ApiBearerAuth, ApiTags } from '@nestjs/swagger'; import { WebsitesService } from './websites.service.js'; import { CreateWebsiteDto } from './dto/create-website.dto.js'; import { UpdateWebsiteDto } from './dto/update-website.dto.js'; import { ListWebsitesDto } from './dto/list-websites.dto.js'; import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js'; @ApiTags('websites') @ApiBearerAuth() @Controller('websites') @UseGuards(JwtAuthGuard) export class WebsitesController { constructor(private service:WebsitesService){} @Post() create(@Req()r:{user:{id:string}},@Body()d:CreateWebsiteDto){return this.service.create(r.user.id,d)} @Get() list(@Req()r:{user:{id:string}},@Query()q:ListWebsitesDto){return this.service.list(r.user.id,q)} @Get(':id') get(@Req()r:{user:{id:string}},@Param('id')id:string){return this.service.get(r.user.id,id)} @Patch(':id') update(@Req()r:{user:{id:string}},@Param('id')id:string,@Body()d:UpdateWebsiteDto){return this.service.update(r.user.id,id,d)} @Delete(':id') remove(@Req()r:{user:{id:string}},@Param('id')id:string){return this.service.remove(r.user.id,id)} }
+
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+
+import { WebsitesService } from './websites.service.js';
+import { CreateWebsiteDto } from './dto/create-website.dto.js';
+import { UpdateWebsiteDto } from './dto/update-website.dto.js';
+import { ListWebsitesDto } from './dto/list-websites.dto.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+
+@ApiTags('websites')
+@ApiBearerAuth()
+@Controller('websites')
+@UseGuards(JwtAuthGuard)
+export class WebsitesController {
+  constructor(private readonly websitesService: WebsitesService) {}
+
+  @Post()
+  create(
+    @Req() req: { user: { id: string } },
+    @Body() dto: CreateWebsiteDto,
+  ) {
+    return this.websitesService.create(req.user.id, dto);
+  }
+
+  @Get()
+  list(
+    @Req() req: { user: { id: string } },
+    @Query() query: ListWebsitesDto,
+  ) {
+    return this.websitesService.list(req.user.id, query);
+  }
+
+  @Get(':id')
+  get(
+    @Req() req: { user: { id: string } },
+    @Param('id') id: string,
+  ) {
+    return this.websitesService.get(req.user.id, id);
+  }
+
+  @Patch(':id')
+  update(
+    @Req() req: { user: { id: string } },
+    @Param('id') id: string,
+    @Body() dto: UpdateWebsiteDto,
+  ) {
+    return this.websitesService.update(req.user.id, id, dto);
+  }
+
+  @Delete(':id')
+  remove(
+    @Req() req: { user: { id: string } },
+    @Param('id') id: string,
+  ) {
+    return this.websitesService.remove(req.user.id, id);
+  }
+}
+
