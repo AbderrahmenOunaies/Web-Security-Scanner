@@ -1,0 +1,2 @@
+import { AuthController } from './auth.controller.js';
+describe('AuthController', () => { it('delegates registration and login', async () => { const service={register:vi.fn(),login:vi.fn()}; const c=new AuthController(service as any); const dto={name:'A',email:'a@b.com',password:'password'} as any; await c.register(dto); await c.login(dto); expect(service.register).toHaveBeenCalledWith(dto); expect(service.login).toHaveBeenCalledWith(dto); }); });
