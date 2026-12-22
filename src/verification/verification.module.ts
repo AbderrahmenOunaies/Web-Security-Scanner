@@ -1,4 +1,1 @@
-import { Module } from '@nestjs/common';
-
-@Module({})
-export class VerificationModule {}
+import { Module } from '@nestjs/common'; @Module({}) export class VerificationModule {}
