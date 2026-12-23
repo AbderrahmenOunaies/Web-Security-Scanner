@@ -1,6 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, InternalServerErrorException, Logger, NotFoundException } from '@nestjs/common';
 import { ScanStatus } from '../generated/prisma/index.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ScannerService } from '../scanner/scanner.service.js';
+import type { ScannerResult } from '../scanner/contracts/scanner-result.js';
 import { CreateScanDto } from './dto/create-scan.dto.js';
 import { ListScansDto } from './dto/list-scans.dto.js';
 
@@ -23,24 +25,84 @@ function handleKnownPrismaError(error: unknown): never {
 
 @Injectable()
 export class ScansService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(ScansService.name);
+
+  constructor(private readonly prisma: PrismaService, private readonly scanner: ScannerService) {}
 
   async create(userId: string, dto: CreateScanDto) {
     let website;
     try {
       website = await this.prisma.website.findFirst({
         where: { id: dto.websiteId, userId },
-        select: { id: true, verificationStatus: true },
+        select: { id: true, url: true, verificationStatus: true },
       });
     } catch (error) {
       handleKnownPrismaError(error);
     }
     if (!website) throw new NotFoundException('Website not found');
     if (website.verificationStatus !== 'VERIFIED') throw new ConflictException('Website must be verified before scanning');
+    let scan;
     try {
-      return await this.prisma.scan.create({ data: { websiteId: website.id, status: ScanStatus.PENDING } });
+      scan = await this.prisma.scan.create({ data: { websiteId: website.id, status: ScanStatus.PENDING } });
+      await this.prisma.scan.update({
+        where: { id: scan.id },
+        data: { status: ScanStatus.RUNNING, startedAt: new Date() },
+      });
+      const result = await this.scanner.execute(website.url);
+      return await this.persistCompletedScan(scan.id, result);
+    } catch (error) {
+      if (scan?.id) await this.markScanFailed(scan.id);
+      try {
+        handleKnownPrismaError(error);
+      } catch (mappedError) {
+        if (mappedError instanceof NotFoundException || mappedError instanceof ConflictException) throw mappedError;
+      }
+      throw new InternalServerErrorException('Scan could not be completed');
+    }
+  }
+
+  private async persistCompletedScan(scanId: string, result: ScannerResult) {
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        await tx.scanCheck.createMany({
+          data: result.checks.map((check) => ({
+            scanId,
+            checkName: check.checkName,
+            status: check.status,
+            details: check.details,
+          })),
+        });
+        await tx.finding.createMany({
+          data: result.findings.map((finding) => ({
+            scanId,
+            title: finding.title,
+            description: finding.description,
+            severity: finding.severity,
+            recommendation: finding.recommendation,
+            checkName: finding.checkName,
+          })),
+        });
+        return tx.scan.update({
+          where: { id: scanId },
+          data: { status: ScanStatus.COMPLETED, completedAt: new Date() },
+        });
+      });
     } catch (error) {
       handleKnownPrismaError(error);
+    }
+  }
+
+  private async markScanFailed(scanId: string): Promise<void> {
+    try {
+      await this.prisma.scan.update({
+        where: { id: scanId },
+        data: { status: ScanStatus.FAILED, completedAt: new Date() },
+      });
+    } catch (error) {
+      this.logger.error(
+        `Failed to mark scan ${scanId} as FAILED`,
+        error instanceof Error ? error.stack : String(error),
+      );
     }
   }
 
