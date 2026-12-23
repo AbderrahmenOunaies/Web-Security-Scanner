@@ -1,0 +1,4 @@
+export const GLOBAL_RATE_LIMIT = 100;
+export const GLOBAL_RATE_TTL_MS = 60_000;
+export const SENSITIVE_ROUTE_RATE_LIMIT = 5;
+export const SENSITIVE_ROUTE_RATE_TTL_MS = 60_000;

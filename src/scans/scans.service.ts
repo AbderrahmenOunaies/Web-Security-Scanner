@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, InternalServerErrorException, Logger, NotFoundException } from '@nestjs/common';
+import { ConflictException, HttpException, HttpStatus, Injectable, InternalServerErrorException, Logger, NotFoundException } from '@nestjs/common';
 import { ScanStatus } from '../generated/prisma/index.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ScannerService } from '../scanner/scanner.service.js';
@@ -24,9 +24,16 @@ function handleKnownPrismaError(error: unknown): never {
   throw error;
 }
 
+interface ScanSlotState {
+  persistedActiveAtInitialization: number;
+  reservations: number;
+  initialization?: Promise<void>;
+}
+
 @Injectable()
 export class ScansService {
   private readonly logger = new Logger(ScansService.name);
+  private readonly scanSlotStates = new Map<string, ScanSlotState>();
 
   constructor(private readonly prisma: PrismaService, private readonly scanner: ScannerService) {}
 
@@ -42,6 +49,17 @@ export class ScansService {
     }
     if (!website) throw new NotFoundException('Website not found');
     if (website.verificationStatus !== 'VERIFIED') throw new ConflictException('Website must be verified before scanning');
+    try {
+      await this.reserveScanSlot(userId);
+    } catch (error) {
+      if (error instanceof HttpException && error.getStatus() === HttpStatus.TOO_MANY_REQUESTS) throw error;
+      try {
+        handleKnownPrismaError(error);
+      } catch (mappedError) {
+        if (mappedError instanceof NotFoundException || mappedError instanceof ConflictException) throw mappedError;
+      }
+      throw new InternalServerErrorException('Scan could not be started');
+    }
     let scan;
     try {
       scan = await this.prisma.scan.create({ data: { websiteId: website.id, status: ScanStatus.PENDING } });
@@ -59,7 +77,48 @@ export class ScansService {
         if (mappedError instanceof NotFoundException || mappedError instanceof ConflictException) throw mappedError;
       }
       throw new InternalServerErrorException('Scan could not be completed');
+    } finally {
+      this.releaseScanSlot(userId);
     }
+  }
+
+  private async reserveScanSlot(userId: string): Promise<void> {
+    let state = this.scanSlotStates.get(userId);
+    if (!state) {
+      state = { persistedActiveAtInitialization: 0, reservations: 0 };
+      this.scanSlotStates.set(userId, state);
+    }
+
+    if (!state.initialization && state.persistedActiveAtInitialization === 0 && state.reservations === 0) {
+      state.initialization = this.initializeScanSlotState(userId, state);
+    }
+    if (state.initialization) await state.initialization;
+    if (state.persistedActiveAtInitialization + state.reservations >= 2) throw this.concurrencyLimitException();
+    state.reservations += 1;
+  }
+
+  private releaseScanSlot(userId: string): void {
+    const state = this.scanSlotStates.get(userId);
+    if (!state) return;
+    if (state.reservations <= 1) this.scanSlotStates.delete(userId);
+    else state.reservations -= 1;
+  }
+
+  private async initializeScanSlotState(userId: string, state: ScanSlotState): Promise<void> {
+    try {
+      state.persistedActiveAtInitialization = await this.prisma.scan.count({
+        where: {
+          website: { userId },
+          status: { in: [ScanStatus.PENDING, ScanStatus.RUNNING] },
+        },
+      });
+    } finally {
+      state.initialization = undefined;
+    }
+  }
+
+  private concurrencyLimitException(): HttpException {
+    return new HttpException('Maximum concurrent scans reached', HttpStatus.TOO_MANY_REQUESTS);
   }
 
   private async persistCompletedScan(scanId: string, result: ScannerResult) {

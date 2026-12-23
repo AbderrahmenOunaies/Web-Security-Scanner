@@ -39,7 +39,7 @@ const result: ScannerResult = {
 describe('ScansService', () => {
   const prisma = {
     website: { findFirst: vi.fn() },
-    scan: { create: vi.fn(), update: vi.fn(), findMany: vi.fn(), findFirst: vi.fn() },
+    scan: { create: vi.fn(), update: vi.fn(), findMany: vi.fn(), findFirst: vi.fn(), count: vi.fn() },
     scanCheck: { createMany: vi.fn() },
     finding: { createMany: vi.fn() },
     $transaction: vi.fn(),
@@ -51,6 +51,7 @@ describe('ScansService', () => {
     vi.clearAllMocks();
     service = new ScansService(prisma as unknown as PrismaService, scanner as unknown as ScannerService);
     prisma.scan.create.mockResolvedValue({ id: 's', status: 'PENDING', score: null });
+    prisma.scan.count.mockResolvedValue(0);
     prisma.scan.update.mockResolvedValue({ id: 's', status: 'COMPLETED', score: null });
     prisma.scanCheck.createMany.mockResolvedValue({ count: 10 });
     prisma.finding.createMany.mockResolvedValue({ count: 2 });
