@@ -1,0 +1,15 @@
+import { describe, expect, it, vi } from 'vitest';
+import { PublicDnsResolver } from './dns-resolver.js';
+
+describe('PublicDnsResolver', () => {
+  it('accepts public IPv4 and IPv6 answers', async () => {
+    const resolver = new PublicDnsResolver({ resolve4: vi.fn().mockResolvedValue(['93.184.216.34']), resolve6: vi.fn().mockResolvedValue(['2001:4860:4860::8888']) });
+    await expect(resolver.resolve('example.com')).resolves.toEqual(['93.184.216.34', '2001:4860:4860::8888']);
+  });
+  it('rejects mixed public and unsafe answers', async () => { const resolver = new PublicDnsResolver({ resolve4: vi.fn().mockResolvedValue(['93.184.216.34', '127.0.0.1']), resolve6: vi.fn().mockResolvedValue([]) }); await expect(resolver.resolve('example.com')).rejects.toThrow('blocked'); });
+  it('rejects empty results and total DNS failure', async () => { const empty = new PublicDnsResolver({ resolve4: vi.fn().mockResolvedValue([]), resolve6: vi.fn().mockResolvedValue([]) }); await expect(empty.resolve('example.com')).rejects.toThrow('DNS'); const failed = new PublicDnsResolver({ resolve4: vi.fn().mockRejectedValue(new Error('raw')), resolve6: vi.fn().mockRejectedValue(new Error('raw')) }); await expect(failed.resolve('example.com')).rejects.toThrow('DNS'); });
+  it('allows only a family with a known no-record response and fails closed on transient errors', async () => { const onlyA = new PublicDnsResolver({ resolve4: vi.fn().mockResolvedValue(['93.184.216.34']), resolve6: vi.fn().mockRejectedValue({ code: 'ENODATA' }) }); await expect(onlyA.resolve('example.com')).resolves.toEqual(['93.184.216.34']); const transient = new PublicDnsResolver({ resolve4: vi.fn().mockResolvedValue(['93.184.216.34']), resolve6: vi.fn().mockRejectedValue({ code: 'ETIMEOUT' }) }); await expect(transient.resolve('example.com')).rejects.toThrow('DNS'); });
+  it('accepts AAAA-only domains but rejects ENOTFOUND as a DNS failure', async () => { const onlyAaaa = new PublicDnsResolver({ resolve4: vi.fn().mockRejectedValue({ code: 'ENODATA' }), resolve6: vi.fn().mockResolvedValue(['2001:4860:4860::8888']) }); await expect(onlyAaaa.resolve('example.com')).resolves.toEqual(['2001:4860:4860::8888']); const notFound = new PublicDnsResolver({ resolve4: vi.fn().mockResolvedValue(['93.184.216.34']), resolve6: vi.fn().mockRejectedValue({ code: 'ENOTFOUND' }) }); await expect(notFound.resolve('example.com')).rejects.toThrow('DNS'); });
+  it('rejects IPv6 addresses outside global unicast even when not otherwise special-cased', async () => { const resolver = new PublicDnsResolver({ resolve4: vi.fn().mockResolvedValue([]), resolve6: vi.fn().mockResolvedValue(['4000::1']) }); await expect(resolver.resolve('example.com')).rejects.toThrow('blocked'); });
+  it('rejects unsafe IPv4, IPv6 and metadata answers', async () => { for (const address of ['10.0.0.1', '::1', '169.254.169.254']) { const resolver = new PublicDnsResolver({ resolve4: vi.fn().mockResolvedValue(address.includes(':') ? [] : [address]), resolve6: vi.fn().mockResolvedValue(address.includes(':') ? [address] : []) }); await expect(resolver.resolve('example.com')).rejects.toThrow(); } });
+});
