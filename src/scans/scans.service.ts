@@ -5,6 +5,7 @@ import { ScannerService } from '../scanner/scanner.service.js';
 import type { ScannerResult } from '../scanner/contracts/scanner-result.js';
 import { CreateScanDto } from './dto/create-scan.dto.js';
 import { ListScansDto } from './dto/list-scans.dto.js';
+import { calculateScanScore } from './scoring/score-scanner-result.js';
 
 function handleKnownPrismaError(error: unknown): never {
   const code =
@@ -63,6 +64,7 @@ export class ScansService {
 
   private async persistCompletedScan(scanId: string, result: ScannerResult) {
     try {
+      const score = calculateScanScore(result);
       return await this.prisma.$transaction(async (tx) => {
         await tx.scanCheck.createMany({
           data: result.checks.map((check) => ({
@@ -84,7 +86,7 @@ export class ScansService {
         });
         return tx.scan.update({
           where: { id: scanId },
-          data: { status: ScanStatus.COMPLETED, completedAt: new Date() },
+          data: { status: ScanStatus.COMPLETED, completedAt: new Date(), score },
         });
       });
     } catch (error) {

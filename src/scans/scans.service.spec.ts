@@ -22,9 +22,13 @@ const result: ScannerResult = {
   targetUrl: 'https://example.com',
   checks: checkNames.map((checkName, index) => ({
     checkName,
-    status: index === 1 ? 'NOT_APPLICABLE' : 'PASS',
+    status: index === 1 ? 'NOT_APPLICABLE' : index === 3 ? 'FAIL' : index === 6 ? 'WARNING' : 'PASS',
     details: `check ${index}`,
-    findings: [],
+    findings: index === 3
+      ? [{ checkName, title: 'Weak CSP', description: 'The policy is weak.', severity: 'MEDIUM', recommendation: 'Use a restrictive policy.' }]
+      : index === 6
+        ? [{ checkName, title: 'Weak cookie', description: 'The cookie is missing a flag.', severity: 'LOW', recommendation: 'Set Secure and HttpOnly.' }]
+        : [],
   })),
   findings: [
     { checkName: 'content-security-policy', title: 'Weak CSP', description: 'The policy is weak.', severity: 'MEDIUM', recommendation: 'Use a restrictive policy.' },
@@ -68,7 +72,7 @@ describe('ScansService', () => {
       expect.objectContaining({ scanId: 's', checkName: 'content-security-policy', severity: 'MEDIUM' }),
       expect.objectContaining({ scanId: 's', checkName: 'cookie-security', severity: 'LOW' }),
     ] });
-    expect(prisma.scan.update).toHaveBeenNthCalledWith(2, expect.objectContaining({ where: { id: 's' }, data: expect.objectContaining({ status: 'COMPLETED', completedAt: expect.any(Date) }) }));
+    expect(prisma.scan.update).toHaveBeenNthCalledWith(2, expect.objectContaining({ where: { id: 's' }, data: expect.objectContaining({ status: 'COMPLETED', completedAt: expect.any(Date), score: 90 }) }));
   });
 
   it('keeps score null and passes the registered URL to ScannerService', async () => {
