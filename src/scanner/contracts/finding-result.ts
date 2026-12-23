@@ -1,0 +1,1 @@
+export type FindingSeverity='CRITICAL'|'HIGH'|'MEDIUM'|'LOW'|'INFORMATIONAL'; export interface FindingResult { checkName:string; title:string; description:string; severity:FindingSeverity; recommendation:string; }
