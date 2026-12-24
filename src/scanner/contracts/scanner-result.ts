@@ -1,0 +1,1 @@
+import type { CheckResult } from './check-result.js'; import type { FindingResult } from './finding-result.js'; export interface ScannerResult { targetUrl:string; checks:CheckResult[]; findings:FindingResult[]; }

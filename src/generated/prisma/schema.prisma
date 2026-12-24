@@ -23,6 +23,29 @@ enum VerificationStatus {
   FAILED
 }
 
+enum ScanStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum FindingSeverity {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+  INFORMATIONAL
+}
+
+enum CheckStatus {
+  PASS
+  FAIL
+  WARNING
+  ERROR
+  NOT_APPLICABLE
+}
+
 model User {
   id        String     @id @default(cuid())
   name      String
@@ -43,7 +66,48 @@ model Website {
   verificationToken  String?            @unique
   verificationStatus VerificationStatus @default(PENDING)
   verifiedAt         DateTime?
+  scans              Scan[]
   user               User               @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+model Scan {
+  id          String      @id @default(cuid())
+  websiteId   String
+  status      ScanStatus  @default(PENDING)
+  score       Int?
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime    @default(now())
+  website     Website     @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  findings    Finding[]
+  checks      ScanCheck[]
+
+  @@index([websiteId])
+  @@index([status])
+}
+
+model Finding {
+  id             String          @id @default(cuid())
+  scanId         String
+  title          String
+  description    String          @db.Text
+  severity       FindingSeverity
+  recommendation String          @db.Text
+  checkName      String
+  scan           Scan            @relation(fields: [scanId], references: [id], onDelete: Cascade)
+
+  @@index([scanId])
+}
+
+model ScanCheck {
+  id        String      @id @default(cuid())
+  scanId    String
+  checkName String
+  status    CheckStatus
+  details   String?     @db.Text
+  scan      Scan        @relation(fields: [scanId], references: [id], onDelete: Cascade)
+
+  @@index([scanId])
 }

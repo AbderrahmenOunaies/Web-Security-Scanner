@@ -1,0 +1,1 @@
+import type { CheckResult } from './check-result.js'; import type { ScannerContext } from './scanner-context.js'; export interface SecurityCheck { readonly name:string; execute(context:ScannerContext):Promise<CheckResult>; }

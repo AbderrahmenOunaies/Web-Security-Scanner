@@ -1,0 +1,1 @@
+export type CheckStatus='PASS'|'FAIL'|'WARNING'|'ERROR'|'NOT_APPLICABLE'; export interface CheckResult { checkName:string; status:CheckStatus; details:string; findings:import('./finding-result.js').FindingResult[]; }

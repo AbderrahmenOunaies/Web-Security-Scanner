@@ -141,6 +141,34 @@ exports.Prisma.WebsiteScalarFieldEnum = {
   verifiedAt: 'verifiedAt'
 };
 
+exports.Prisma.ScanScalarFieldEnum = {
+  id: 'id',
+  websiteId: 'websiteId',
+  status: 'status',
+  score: 'score',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FindingScalarFieldEnum = {
+  id: 'id',
+  scanId: 'scanId',
+  title: 'title',
+  description: 'description',
+  severity: 'severity',
+  recommendation: 'recommendation',
+  checkName: 'checkName'
+};
+
+exports.Prisma.ScanCheckScalarFieldEnum = {
+  id: 'id',
+  scanId: 'scanId',
+  checkName: 'checkName',
+  status: 'status',
+  details: 'details'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -165,6 +193,27 @@ exports.Prisma.WebsiteOrderByRelevanceFieldEnum = {
   url: 'url',
   verificationToken: 'verificationToken'
 };
+
+exports.Prisma.ScanOrderByRelevanceFieldEnum = {
+  id: 'id',
+  websiteId: 'websiteId'
+};
+
+exports.Prisma.FindingOrderByRelevanceFieldEnum = {
+  id: 'id',
+  scanId: 'scanId',
+  title: 'title',
+  description: 'description',
+  recommendation: 'recommendation',
+  checkName: 'checkName'
+};
+
+exports.Prisma.ScanCheckOrderByRelevanceFieldEnum = {
+  id: 'id',
+  scanId: 'scanId',
+  checkName: 'checkName',
+  details: 'details'
+};
 exports.UserRole = exports.$Enums.UserRole = {
   USER: 'USER',
   ADMIN: 'ADMIN'
@@ -181,9 +230,35 @@ exports.VerificationStatus = exports.$Enums.VerificationStatus = {
   FAILED: 'FAILED'
 };
 
+exports.ScanStatus = exports.$Enums.ScanStatus = {
+  PENDING: 'PENDING',
+  RUNNING: 'RUNNING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED'
+};
+
+exports.FindingSeverity = exports.$Enums.FindingSeverity = {
+  CRITICAL: 'CRITICAL',
+  HIGH: 'HIGH',
+  MEDIUM: 'MEDIUM',
+  LOW: 'LOW',
+  INFORMATIONAL: 'INFORMATIONAL'
+};
+
+exports.CheckStatus = exports.$Enums.CheckStatus = {
+  PASS: 'PASS',
+  FAIL: 'FAIL',
+  WARNING: 'WARNING',
+  ERROR: 'ERROR',
+  NOT_APPLICABLE: 'NOT_APPLICABLE'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
-  Website: 'Website'
+  Website: 'Website',
+  Scan: 'Scan',
+  Finding: 'Finding',
+  ScanCheck: 'ScanCheck'
 };
 
 /**
