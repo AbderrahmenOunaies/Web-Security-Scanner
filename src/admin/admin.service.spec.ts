@@ -22,13 +22,26 @@ describe('AdminService', () => {
       count: vi.fn(),
       findMany: vi.fn(),
     },
-    finding: { count: vi.fn() },
+    finding: {
+      count: vi.fn(),
+    },
+    auditLog: {
+      create: vi.fn(),
+    },
+    $transaction: vi.fn(),
   };
 
   let service: AdminService;
 
   beforeEach(() => {
     vi.resetAllMocks();
+
+    // Execute Prisma transaction callbacks against the same mock.
+    prisma.$transaction.mockImplementation(
+      (callback: (tx: typeof prisma) => unknown) => callback(prisma),
+    );
+
+    prisma.auditLog.create.mockResolvedValue({});
 
     service = new AdminService(prisma as unknown as PrismaService);
 
@@ -124,6 +137,8 @@ describe('AdminService', () => {
       user: updatedUser,
     });
 
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+
     expect(prisma.user.update).toHaveBeenCalledWith({
       where: { id: 'user-1' },
       data: { status: 'INACTIVE' },
@@ -134,6 +149,15 @@ describe('AdminService', () => {
         role: true,
         status: true,
         createdAt: true,
+      },
+    });
+
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({
+      data: {
+        adminId: 'admin-1',
+        action: 'USER_SUSPENDED',
+        targetType: 'USER',
+        targetId: 'user-1',
       },
     });
   });
@@ -147,6 +171,7 @@ describe('AdminService', () => {
 
     expect(prisma.user.findUnique).not.toHaveBeenCalled();
     expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(prisma.auditLog.create).not.toHaveBeenCalled();
   });
 
   it('does not allow deactivating the last active administrator', async () => {
@@ -174,6 +199,7 @@ describe('AdminService', () => {
     });
 
     expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(prisma.auditLog.create).not.toHaveBeenCalled();
   });
 
   it('throws NotFoundException when the target user does not exist', async () => {
@@ -186,6 +212,7 @@ describe('AdminService', () => {
     ).rejects.toThrow(NotFoundException);
 
     expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(prisma.auditLog.create).not.toHaveBeenCalled();
   });
 
   // USER ROLE TESTS
@@ -209,21 +236,36 @@ describe('AdminService', () => {
     prisma.user.update.mockResolvedValue(updatedUser);
 
     await expect(
-      service.updateUserRole('user-1', 'admin-1', { role: 'ADMIN' }),
+      service.updateUserRole('user-1', 'admin-1', {
+        role: 'ADMIN',
+      }),
     ).resolves.toEqual({
       message: 'User role updated successfully',
       user: updatedUser,
     });
 
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
     expect(prisma.user.update).toHaveBeenCalled();
+
+    expect(prisma.auditLog.create).toHaveBeenCalledWith({
+      data: {
+        adminId: 'admin-1',
+        action: 'USER_ROLE_CHANGED_USER_TO_ADMIN',
+        targetType: 'USER',
+        targetId: 'user-1',
+      },
+    });
   });
 
   it('prevents an administrator from changing their own role', async () => {
     await expect(
-      service.updateUserRole('admin-1', 'admin-1', { role: 'USER' }),
+      service.updateUserRole('admin-1', 'admin-1', {
+        role: 'USER',
+      }),
     ).rejects.toThrow(ForbiddenException);
 
     expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(prisma.auditLog.create).not.toHaveBeenCalled();
   });
 
   it('prevents demoting the last active administrator', async () => {
@@ -238,20 +280,26 @@ describe('AdminService', () => {
     prisma.user.count.mockResolvedValueOnce(1);
 
     await expect(
-      service.updateUserRole('admin-2', 'admin-1', { role: 'USER' }),
+      service.updateUserRole('admin-2', 'admin-1', {
+        role: 'USER',
+      }),
     ).rejects.toThrow(BadRequestException);
 
     expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(prisma.auditLog.create).not.toHaveBeenCalled();
   });
 
   it('throws NotFoundException when the target user does not exist during role change', async () => {
     prisma.user.findUnique.mockResolvedValue(null);
 
     await expect(
-      service.updateUserRole('unknown-user', 'admin-1', { role: 'ADMIN' }),
+      service.updateUserRole('unknown-user', 'admin-1', {
+        role: 'ADMIN',
+      }),
     ).rejects.toThrow(NotFoundException);
 
     expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(prisma.auditLog.create).not.toHaveBeenCalled();
   });
 
   it('does not update a user when their role is unchanged', async () => {
@@ -261,9 +309,12 @@ describe('AdminService', () => {
       status: 'ACTIVE',
     });
 
-    await service.updateUserRole('user-1', 'admin-1', { role: 'USER' });
+    await service.updateUserRole('user-1', 'admin-1', {
+      role: 'USER',
+    });
 
     expect(prisma.user.update).not.toHaveBeenCalled();
+    expect(prisma.auditLog.create).not.toHaveBeenCalled();
   });
 
   // WEBSITE LIST TESTS

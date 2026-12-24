@@ -169,6 +169,15 @@ exports.Prisma.ScanCheckScalarFieldEnum = {
   details: 'details'
 };
 
+exports.Prisma.AuditLogScalarFieldEnum = {
+  id: 'id',
+  adminId: 'adminId',
+  action: 'action',
+  targetType: 'targetType',
+  targetId: 'targetId',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -214,6 +223,14 @@ exports.Prisma.ScanCheckOrderByRelevanceFieldEnum = {
   checkName: 'checkName',
   details: 'details'
 };
+
+exports.Prisma.AuditLogOrderByRelevanceFieldEnum = {
+  id: 'id',
+  adminId: 'adminId',
+  action: 'action',
+  targetType: 'targetType',
+  targetId: 'targetId'
+};
 exports.UserRole = exports.$Enums.UserRole = {
   USER: 'USER',
   ADMIN: 'ADMIN'
@@ -258,7 +275,8 @@ exports.Prisma.ModelName = {
   Website: 'Website',
   Scan: 'Scan',
   Finding: 'Finding',
-  ScanCheck: 'ScanCheck'
+  ScanCheck: 'ScanCheck',
+  AuditLog: 'AuditLog'
 };
 
 /**

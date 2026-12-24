@@ -55,6 +55,7 @@ model User {
   status    UserStatus @default(ACTIVE)
   createdAt DateTime   @default(now())
   websites  Website[]
+  auditLogs AuditLog[]
 }
 
 model Website {
@@ -110,4 +111,19 @@ model ScanCheck {
   scan      Scan        @relation(fields: [scanId], references: [id], onDelete: Cascade)
 
   @@index([scanId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  adminId    String
+  action     String
+  targetType String
+  targetId   String
+  createdAt  DateTime @default(now())
+
+  admin User @relation(fields: [adminId], references: [id], onDelete: Restrict)
+
+  @@index([adminId])
+  @@index([createdAt])
+  @@index([targetType, targetId])
 }

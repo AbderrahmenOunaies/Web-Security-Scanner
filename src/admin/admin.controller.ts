@@ -16,6 +16,7 @@ import { UpdateUserStatusDto } from './dto/update-user-status.dto.js';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto.js';
 import { AdminWebsitesQueryDto } from './dto/admin-websites-query.dto.js';
 import { AdminScansQueryDto } from './dto/admin-scans-query.dto.js';
+import { AdminAuditLogsQueryDto } from './dto/admin-audit-logs-query.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { RolesGuard } from '../auth/guards/roles.guard.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -76,5 +77,11 @@ export class AdminController {
   @ApiOperation({ summary: 'List and filter all scans' })
   getScans(@Query() query: AdminScansQueryDto) {
     return this.adminService.listScans(query);
+  }
+
+  @Get('audit-logs')
+  @ApiOperation({ summary: 'List and filter administrative audit logs' })
+  getAuditLogs(@Query() query: AdminAuditLogsQueryDto) {
+    return this.adminService.listAuditLogs(query);
   }
 }

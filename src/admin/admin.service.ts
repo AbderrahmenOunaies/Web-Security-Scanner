@@ -11,6 +11,7 @@ import { UpdateUserStatusDto } from './dto/update-user-status.dto.js';
 import { UpdateUserRoleDto } from './dto/update-user-role.dto.js';
 import { AdminWebsitesQueryDto } from './dto/admin-websites-query.dto.js';
 import { AdminScansQueryDto } from './dto/admin-scans-query.dto.js';
+import { AdminAuditLogsQueryDto } from './dto/admin-audit-logs-query.dto.js';
 
 @Injectable()
 export class AdminService {
@@ -140,7 +141,7 @@ export class AdminService {
     return user;
   }
 
-  // SUSPEND OR REACTIVATE USER
+  // SUSPEND OR REACTIVATE USER WITH AUDIT LOG
 
   async updateUserStatus(
     id: string,
@@ -183,26 +184,40 @@ export class AdminService {
       }
     }
 
-    const updated = await this.prisma.user.update({
-      where: { id },
-      data: { status: dto.status },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        status: true,
-        createdAt: true,
-      },
-    });
+    return this.prisma.$transaction(async (tx) => {
+      const updated = await tx.user.update({
+        where: { id },
+        data: { status: dto.status },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          status: true,
+          createdAt: true,
+        },
+      });
 
-    return {
-      message: 'User status updated successfully',
-      user: updated,
-    };
+      if (target.status !== dto.status) {
+        await tx.auditLog.create({
+          data: {
+            adminId,
+            action:
+              dto.status === 'INACTIVE' ? 'USER_SUSPENDED' : 'USER_REACTIVATED',
+            targetType: 'USER',
+            targetId: id,
+          },
+        });
+      }
+
+      return {
+        message: 'User status updated successfully',
+        user: updated,
+      };
+    });
   }
 
-  // CHANGE USER ROLE
+  // CHANGE USER ROLE WITH AUDIT LOG
 
   async updateUserRole(id: string, adminId: string, dto: UpdateUserRoleDto) {
     if (id === adminId) {
@@ -258,23 +273,34 @@ export class AdminService {
       }
     }
 
-    const updated = await this.prisma.user.update({
-      where: { id },
-      data: { role: dto.role },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        status: true,
-        createdAt: true,
-      },
-    });
+    return this.prisma.$transaction(async (tx) => {
+      const updated = await tx.user.update({
+        where: { id },
+        data: { role: dto.role },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          status: true,
+          createdAt: true,
+        },
+      });
 
-    return {
-      message: 'User role updated successfully',
-      user: updated,
-    };
+      await tx.auditLog.create({
+        data: {
+          adminId,
+          action: `USER_ROLE_CHANGED_${target.role}_TO_${dto.role}`,
+          targetType: 'USER',
+          targetId: id,
+        },
+      });
+
+      return {
+        message: 'User role updated successfully',
+        user: updated,
+      };
+    });
   }
 
   // LIST AND SEARCH WEBSITES
@@ -411,6 +437,81 @@ export class AdminService {
 
     return {
       data: scans,
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  // LIST AND FILTER ADMIN AUDIT LOGS
+
+  async listAuditLogs(query: AdminAuditLogsQueryDto) {
+    const {
+      action,
+      targetType,
+      adminId,
+      from,
+      to,
+      page = 1,
+      limit = 20,
+    } = query;
+
+    if (from && to && new Date(from) > new Date(to)) {
+      throw new BadRequestException(
+        'The start date cannot be later than the end date',
+      );
+    }
+
+    const where = {
+      ...(action && {
+        action: {
+          contains: action,
+        },
+      }),
+      ...(targetType && { targetType }),
+      ...(adminId && { adminId }),
+      ...(from || to
+        ? {
+            createdAt: {
+              ...(from && { gte: new Date(from) }),
+              ...(to && { lte: new Date(to) }),
+            },
+          }
+        : {}),
+    };
+
+    const [logs, total] = await Promise.all([
+      this.prisma.auditLog.findMany({
+        where,
+        select: {
+          id: true,
+          adminId: true,
+          action: true,
+          targetType: true,
+          targetId: true,
+          createdAt: true,
+          admin: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
+          },
+        },
+        orderBy: {
+          createdAt: 'desc',
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.auditLog.count({ where }),
+    ]);
+
+    return {
+      data: logs,
       pagination: {
         total,
         page,
