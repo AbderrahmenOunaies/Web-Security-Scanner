@@ -1,1 +1,12 @@
-import { Module } from '@nestjs/common'; @Module({}) export class AdminModule {}
+import { Module } from '@nestjs/common';
+import { AuthModule } from '../auth/auth.module.js';
+import { PrismaModule } from '../prisma/prisma.module.js';
+import { AdminService } from './admin.service.js';
+import { AdminController } from './admin.controller.js';
+
+@Module({
+  imports: [AuthModule, PrismaModule],
+  controllers: [AdminController],
+  providers: [AdminService],
+})
+export class AdminModule {}
