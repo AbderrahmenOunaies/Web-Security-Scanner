@@ -1,4 +1,3 @@
-
 import { resolve4, resolve6 } from 'node:dns/promises';
 import type { LookupFunction } from 'node:net';
 import { isIP } from 'node:net';
@@ -9,6 +8,7 @@ import {
   createFileChallenge,
   matchesVerificationFile,
   validateRedirectTarget,
+  withTimeout,
 } from './verification.utils.js';
 
 const MAX_RESPONSE_BYTES = 4096;
@@ -29,11 +29,12 @@ function assertTimeRemaining(deadline: number): void {
 
 export async function resolveAndValidatePublicAddress(
   hostname: string,
+  timeoutMs = REQUEST_TIMEOUT_MS,
 ): Promise<string> {
-  const results = await Promise.allSettled([
-    resolve4(hostname),
-    resolve6(hostname),
-  ]);
+  const results = await withTimeout(
+    Promise.allSettled([resolve4(hostname), resolve6(hostname)]),
+    timeoutMs,
+  );
 
   const addresses: string[] = [];
 
@@ -82,11 +83,7 @@ export async function requestPinnedHttps(
     throw new Error('Invalid destination address');
   }
 
-  const lookup: LookupFunction = (
-    _hostname,
-    _options,
-    callback,
-  ) => {
+  const lookup: LookupFunction = (_hostname, _options, callback) => {
     callback(null, address, family);
   };
 
@@ -131,9 +128,7 @@ export async function requestPinnedHttps(
 
             if (total > MAX_RESPONSE_BYTES) {
               response.destroy();
-              throw new Error(
-                'Verification response exceeds size limit',
-              );
+              throw new Error('Verification response exceeds size limit');
             }
 
             chunks.push(data);
@@ -191,6 +186,7 @@ export async function verifyFileOwnership(
 
     const address = await resolveAndValidatePublicAddress(
       currentUrl.hostname,
+      Math.min(REQUEST_TIMEOUT_MS, deadline - Date.now()),
     );
 
     assertTimeRemaining(deadline);
@@ -223,9 +219,6 @@ export async function verifyFileOwnership(
       return false;
     }
 
-    return matchesVerificationFile(
-      response.body.toString('utf8'),
-      token,
-    );
+    return matchesVerificationFile(response.body.toString('utf8'), token);
   }
 }

@@ -1,4 +1,3 @@
-
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateWebsiteDto } from './dto/create-website.dto.js';
@@ -9,22 +8,32 @@ import { ListWebsitesDto } from './dto/list-websites.dto.js';
 export class WebsitesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  create(userId: string, dto: CreateWebsiteDto) {
-    const { name, url } = dto;
+  private normalizeUrl(value: string): string {
+    const url = new URL(value.trim());
+    url.hostname = url.hostname.toLowerCase();
 
+    const normalized = url.toString();
+
+    // Preserve the original form when the only difference
+    // is the root trailing slash.
+    if (url.pathname === '/' && !url.search && !url.hash) {
+      return normalized.replace(/\/$/, '');
+    }
+
+    return normalized;
+  }
+
+  create(userId: string, dto: CreateWebsiteDto) {
     return this.prisma.website.create({
       data: {
-        name,
-        url,
+        name: dto.name.trim(),
+        url: this.normalizeUrl(dto.url),
         userId,
       },
     });
   }
 
-  list(
-    userId: string,
-    query: ListWebsitesDto = { page: 1, limit: 20 },
-  ) {
+  list(userId: string, query: ListWebsitesDto = { page: 1, limit: 20 }) {
     const search = query.search?.trim();
 
     return this.prisma.website.findMany({
@@ -57,19 +66,18 @@ export class WebsitesService {
     return website;
   }
 
-  async update(
-    userId: string,
-    id: string,
-    dto: UpdateWebsiteDto,
-  ) {
+  async update(userId: string, id: string, dto: UpdateWebsiteDto) {
     const website = await this.get(userId, id);
 
+    const normalizedUrl =
+      dto.url !== undefined ? this.normalizeUrl(dto.url) : undefined;
+
     const urlChanged =
-      dto.url !== undefined && dto.url !== website.url;
+      normalizedUrl !== undefined && normalizedUrl !== website.url;
 
     const data = {
-      ...(dto.name !== undefined ? { name: dto.name } : {}),
-      ...(dto.url !== undefined ? { url: dto.url } : {}),
+      ...(dto.name !== undefined ? { name: dto.name.trim() } : {}),
+      ...(normalizedUrl !== undefined ? { url: normalizedUrl } : {}),
       ...(urlChanged
         ? {
             verificationStatus: 'PENDING' as const,
@@ -95,4 +103,3 @@ export class WebsitesService {
     return { deleted: true };
   }
 }
-
